@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Risky Storm Simulation</title>
+</head>
+<body>
+  <button onclick="runSimulation()">Run 100,000 Rounds</button>
+  <pre id="output"></pre>
+
+<script>
+function runSimulation() {
+  let totalBets = 0;
+  let totalPayout = 0;
+  let stormCount = 0;
+  let rounds = 100000;
+  let betAmount = 1;
+
+  for (let i = 0; i < rounds; i++) {
+    totalBets += betAmount;
+
+    let survived = true;
+
+    // Balanced ladder
+    for (let step = 1; step <= 12; step++) {
+      let survivalChance = 0.97 - (step * 0.01);
+      if (Math.random() > survivalChance) {
+        survived = false;
+        break;
+      }
+    }
+
+    if (!survived) continue;
+
+    stormCount++;
+
+    let crashMultiplier = generateCrashMultiplier();
+
+    let cashoutPoint = 3;
+
+    if (crashMultiplier >= cashoutPoint) {
+      totalPayout += betAmount * cashoutPoint;
+    }
+  }
+
+  let rtp = (totalPayout / totalBets) * 100;
+
+  document.getElementById("output").textContent =
+    "Rounds: " + rounds + "\n" +
+    "Storm Triggers: " + stormCount + "\n" +
+    "Total Bets: " + totalBets.toFixed(2) + "\n" +
+    "Total Payout: " + totalPayout.toFixed(2) + "\n" +
+    "RTP: " + rtp.toFixed(2) + "%";
+}
+
+function generateCrashMultiplier() {
+  const houseEdge = 0.04; // 4% house edge
+  let r = Math.random();
+  return (1 - houseEdge) / (1 - r);
+}
+</script>
+</body>
+</html>
